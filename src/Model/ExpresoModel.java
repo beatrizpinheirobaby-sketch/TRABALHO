@@ -1,12 +1,12 @@
 package Model;
 
-public class Expreso extends ProdutoModel {
+public class ExpresoModel extends ProdutoModel {
 
-    public Expreso() {
+    public ExpresoModel() {
         super("Café Expresso", 7.5, "Café preto coado sem ou com açúcar");
     }
 
-    public Expreso(String nome, double preco, String descricao) {
+    public ExpresoModel(String nome, double preco, String descricao) {
         super(nome, preco, descricao);
     }
 

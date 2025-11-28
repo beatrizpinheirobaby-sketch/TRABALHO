@@ -1,8 +1,8 @@
 package Controler;
 
-import Model.Expreso;
-import Model.Latte;
-import Model.Mocha;
+import Model.ExpresoModel;
+import Model.LatteModel;
+import Model.MochaModel;
 
 import java.util.Scanner;
 
@@ -15,16 +15,16 @@ public class FuncionarioController {
 
     public void preparo (int n) {
         if (n == 1) {
-            Expreso cafe = new Expreso();
+            ExpresoModel cafe = new ExpresoModel();
             cafe.preparar();
         }
         if (n == 2) {
-            Mocha mocha = new Mocha();
-            mocha.preparar();
+            MochaModel mochaModel = new MochaModel();
+            mochaModel.preparar();
         }
         if (n == 3) {
-            Latte latte = new Latte();
-            latte.preparar();
+            LatteModel latteModel = new LatteModel();
+            latteModel.preparar();
         }
     }
 

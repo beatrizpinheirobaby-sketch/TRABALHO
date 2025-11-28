@@ -1,186 +1,239 @@
 package View;
 
-import Controler.CaixaController;
-import Controler.ClienteControler;
+import Controler.ClienteController;
 import Controler.ComandaController;
-import Controler.FuncionarioControler;
+import Controler.FuncionarioController;
 import Model.CardapioModel;
 import Model.ClienteModel;
 import Model.ComandaModel;
+import Model.FuncionarioModel;
 import Model.ProdutoModel;
 
 import java.io.*;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Scanner;
+import java.util.*;
 
 public class Main {
 
-    private static final String ARQUIVO_CLIENTES = "src/clientes (1).txt";
+    private static final String ARQUIVO_CLIENTES = "src/clientes.txt";
     private static final String ARQUIVO_COMANDAS = "src/comandas.txt";
-    private static final String ARQUIVO_CAIXA = "src/caixa.txt";
 
     public static void main(String[] args) {
 
         Scanner sc = new Scanner(System.in);
+
+        FuncionarioModel funcionario = new FuncionarioModel(
+                "Pedro",
+                "741589621430",
+                1,
+                1518.00
+        );
+
+        FuncionarioController funcionarioController = new FuncionarioController();
+        ClienteController clienteController = new ClienteController();
+
         List<ClienteModel> clientes = carregarClientesDoArquivo();
-        ClienteView clienteView = new ClienteView();
-        ClienteControler clienteControler = new ClienteControler();
-        FuncionarioControler funcionarioControler = new FuncionarioControler();
-        CaixaController caixa = new CaixaController();
-        CardapioModel cardapio = new CardapioModel();
 
         boolean turnoAtivo = true;
+
+        System.out.println("🌸 Bem-vindo à Cafeteria 'Com Dorama'! 🌸");
+        System.out.println("As portas se abrem, o aroma de café fresco preenche o ar...\n");
+
+        System.out.println("👨‍🍳 Funcionário responsável pelo turno:");
+        funcionario.exibirDados();
+        System.out.println("-------------------------------------------");
+
         while (turnoAtivo) {
-            System.out.println("\n======== Menu do Funcionário ========");
-            System.out.println("1 - Cadastrar Cliente");
-            System.out.println("2 - Buscar Cliente");
-            System.out.println("3 - Registrar Pedido (abrir comanda)");
-            System.out.println("4 - Fechar Turno");
-            System.out.println("====================================");
+
+            System.out.println("\n📖 O que acontece agora?");
+            System.out.println("1 - Um novo cliente entra na cafeteria");
+            System.out.println("2 - Procurar um cliente já conhecido");
+            System.out.println("3 - Registrar um pedido e acompanhar o preparo");
+            System.out.println("4 - Encerrar o turno e contar a história do dia");
             System.out.print("Escolha: ");
             int opc = sc.nextInt();
             sc.nextLine();
 
-            if (opc == 1) {
-                ClienteModel novo = clienteControler.cadastrarCliente();
-                clientes.add(novo);
-                salvarClientesNoArquivo(clientes);
-            } else if (opc == 2) {
-                String nomeBuscado = clienteView.lerNomeBusca();
-                ClienteModel encontrado = clienteControler.buscar(clientes, nomeBuscado);
-                if (encontrado != null) clienteView.mostrarClienteEncontrado(encontrado);
-                else System.out.println("Cliente não encontrado.");
-            } else if (opc == 3) {
-                String nome = clienteView.lerNomeBusca();
-                ClienteModel cliente = clienteControler.buscar(clientes, nome);
-                if (cliente == null) {
-                    System.out.println("Cliente não encontrado. Cadastrar? (s/n)");
-                    String r = sc.nextLine();
-                    if (r.equalsIgnoreCase("s")) {
-                        cliente = clienteControler.cadastrarCliente();
-                        clientes.add(cliente);
-                        salvarClientesNoArquivo(clientes);
-                    } else continue;
+            switch (opc) {
+
+                case 1: {
+                    System.out.println("\n✨ A porta toca um pequeno sino... um cliente acabou de entrar.");
+                    ClienteModel novo = clienteController.cadastrarCliente();
+                    clientes.add(novo);
+                    salvarClientesNoArquivo(clientes);
+                    System.out.println("O cliente sorri e agradece por ser cadastrado.");
+                    break;
                 }
 
-                ComandaModel comanda = new ComandaModel(cliente);
-                ComandaController comandaController = new ComandaController(comanda);
+                case 2: {
+                    System.out.println("\n🔎 O atendente olha ao redor...");
+                    System.out.print("Nome do cliente que você está procurando: ");
+                    String nome = sc.nextLine();
 
-                int escolha;
-                do {
-                    cardapio.exibirProdutos();
-                    System.out.print("Digite número do item (0 para finalizar pedido): ");
-                    escolha = sc.nextInt();
-                    sc.nextLine();
-                    if (escolha >= 1 && escolha <= cardapio.getListaProduto().size()) {
-                        ProdutoModel item = cardapio.getListaProduto().get(escolha - 1);
-                        comandaController.adicionarItem(item);
-                        funcionarioControler.preparo(escolha);
-                        System.out.println(item.getNome() + " adicionado à comanda.");
+                    ClienteModel encontrada = clienteController.buscar(clientes, nome);
+
+                    if (encontrada != null) {
+                        System.out.println("\n📘 O atendente reconhece o cliente imediatamente:");
+                        new ClienteView().mostrarClienteEncontrado(encontrada);
+                    } else {
+                        System.out.println("😕 O atendente pensa por um momento... mas não encontra esse nome.");
                     }
-                } while (escolha != 0);
-
-                System.out.println("Escolha forma de pagamento:");
-                System.out.println("1 - Dinheiro\n2 - Débito\n3 - Crédito\n4 - Pix");
-                int pg = sc.nextInt();
-                sc.nextLine();
-                String forma;
-                switch (pg) {
-                    case 1:
-                        forma = "Dinheiro";
-                        break;
-                    case 2:
-                        forma = "Débito";
-                        break;
-                    case 3:
-                        forma = "Crédito";
-                        break;
-                    default:
-                        forma = "Pix";
-                        break;
+                    break;
                 }
-                comandaController.definirPagamento(forma);
-                caixa.registrarComanda(comanda);
-                new ComandaView().exibirComanda(comanda);
-                salvarComandaEmArquivo(comanda, ARQUIVO_COMANDAS);
-                System.out.println("Comanda registrada e salva.");
-            } else if (opc == 4) {
-                turnoAtivo = false;
-            } else {
-                System.out.println("Opção inválida.");
+
+                case 3: {
+                    if (clientes.isEmpty()) {
+                        System.out.println("💔 Não há clientes cadastrados ainda.");
+                        continue;
+                    }
+
+                    System.out.println("\n🚪 Um cliente se aproxima do balcão.");
+                    System.out.print("Quem é o cliente? ");
+                    String nome = sc.nextLine();
+
+                    ClienteModel cliente = clienteController.buscar(clientes, nome);
+
+                    if (cliente == null) {
+                        System.out.println("O atendente não reconhece o cliente e se desculpa educadamente.");
+                        continue;
+                    }
+
+                    System.out.println("\n😊 O atendente sorri e chama Pedro para acompanhar o cliente.");
+                    funcionarioController.levarCliente();
+
+                    ComandaController comandaController = new ComandaController(cliente);
+                    CardapioModel cardapio = new CardapioModel();
+
+                    int escolha;
+                    do {
+                        System.out.println("\n📜 *Cardápio com cheirinho de café quente*");
+                        CardapioModel.exibirProdutos();
+                        System.out.println("0 - Finalizar pedido");
+                        System.out.print("O que o cliente deseja? ");
+
+                        escolha = sc.nextInt();
+                        sc.nextLine();
+
+                        if (escolha >= 1 && escolha <= cardapio.getListaProduto().size()) {
+
+                            ProdutoModel item = cardapio.getListaProduto().get(escolha - 1);
+
+                            System.out.println("\n☕ O barista Pedro começa a preparar o pedido...");
+                            funcionarioController.preparo(escolha);
+
+                            comandaController.adicionarItem(item);
+
+                            System.out.println("🍽 O item foi adicionado à comanda.");
+                        }
+
+                    } while (escolha != 0);
+
+                    System.out.println("\n💳 O cliente informa a forma de pagamento:");
+                    System.out.println("1 - Dinheiro");
+                    System.out.println("2 - Débito");
+                    System.out.println("3 - Crédito");
+                    System.out.println("4 - Pix");
+                    int pg = sc.nextInt();
+                    sc.nextLine();
+
+                    String forma;
+                    switch (pg) {
+                        case 1: forma = "Dinheiro"; break;
+                        case 2: forma = "Débito"; break;
+                        case 3: forma = "Crédito"; break;
+                        default: forma = "Pix"; break;
+                    }
+
+                    comandaController.definirPagamento(forma);
+                    comandaController.salvarComanda(ARQUIVO_COMANDAS);
+
+                    funcionarioController.entregar();
+
+                    System.out.println("\n☑ Pedido finalizado!");
+                    new ComandaView().exibirComanda(comandaController.getComanda());
+
+                    System.out.println("\n👀 Pedro pergunta educadamente:");
+                    System.out.println("1 - Cliente insatisfeito");
+                    System.out.println("2 - Cliente muito feliz");
+                    int fb = sc.nextInt();
+                    funcionarioController.receberFeedback(fb);
+
+                    break;
+                }
+
+                case 4: {
+                    turnoAtivo = false;
+
+                    System.out.println("\n🌙 O sol começa a se pôr...");
+                    System.out.println("A cafeteria está ficando vazia, e é hora de fechar o caixa.");
+
+                    ComandaController relatorio = new ComandaController();
+
+                    Map<String, Double> resumo = relatorio.gerarResumoPagamentos(ARQUIVO_COMANDAS);
+                    double totalGeral = relatorio.calcularTotalGeral(resumo);
+
+                    ComandaView view = new ComandaView();
+                    view.exibirRelatorioCaixa(resumo, totalGeral);
+
+                    relatorio.limparArquivo(ARQUIVO_COMANDAS);
+
+                    System.out.println("\n📦 Todas as comandas do dia foram guardadas.");
+                    System.out.println("As luzes se apagam. O turno chegou ao fim.");
+                    break;
+                }
+
+                default:
+                    System.out.println("❌ O atendente não entendeu essa ação.");
+                    break;
             }
         }
 
-        double totalDia = caixa.fecharCaixa();
-        caixa.salvarRelatorio(ARQUIVO_COMANDAS);
-        salvarResumoCaixa(caixa, ARQUIVO_CAIXA);
-
-        System.out.println("\n===== FECHAMENTO DO TURNO =====");
-        for (ComandaModel c : caixa.getComandas()) {
-            System.out.println(c.getCliente().getNome() + " - R$ " + c.getTotal() + " - " + c.getFormaPagamento());
-        }
-        System.out.println("TOTAL DO DIA: R$ " + totalDia);
-        sc.close();
+        System.out.println("\n🌌 A cafeteria fecha suas portas...");
+        System.out.println("Até amanhã! ☕💕");
     }
 
+    // ----------------------- MÉTODOS DE ARQUIVO -----------------------
+
     private static List<ClienteModel> carregarClientesDoArquivo() {
+
         List<ClienteModel> lista = new ArrayList<>();
         File file = new File(ARQUIVO_CLIENTES);
+
         if (!file.exists()) return lista;
+
         try (BufferedReader br = new BufferedReader(new FileReader(file))) {
+
             String linha;
+
             while ((linha = br.readLine()) != null) {
                 if (!linha.contains(";")) continue;
-                String[] d = linha.split(";");
-                if (d.length != 3) continue;
-                lista.add(new ClienteModel(d[0], d[1], Float.parseFloat(d[2])));
+
+                String[] dados = linha.split(";");
+                if (dados.length != 3) continue;
+
+                String nome = dados[0].trim();
+                String cpf = dados[1].trim();
+                String telefone = dados[2].trim();
+
+                lista.add(new ClienteModel(nome, cpf, telefone));
             }
+
         } catch (Exception e) {
             System.out.println("Erro ao carregar clientes: " + e.getMessage());
         }
+
         return lista;
     }
 
     private static void salvarClientesNoArquivo(List<ClienteModel> clientes) {
+
         try (PrintWriter pw = new PrintWriter(new FileWriter(ARQUIVO_CLIENTES))) {
-            for (ClienteModel c : clientes) pw.println(c.getNome() + ";" + c.getCpf() + ";" + c.getTelefone());
+
+            for (ClienteModel c : clientes) {
+                pw.println(c.getNome() + ";" + c.getCpf() + ";" + c.getTelefone());
+            }
+
         } catch (Exception e) {
             System.out.println("Erro ao salvar clientes: " + e.getMessage());
-        }
-    }
-
-    private static void salvarComandaEmArquivo(ComandaModel comanda, String caminho) {
-        try (PrintWriter pw = new PrintWriter(new FileWriter(caminho, true))) {
-            pw.println("Cliente:" + comanda.getCliente().getNome());
-            for (var p : comanda.getItens()) pw.println(p.getNome() + ";" + p.getPreco());
-            pw.println("TOTAL;" + comanda.getTotal());
-            pw.println("PAGAMENTO;" + comanda.getFormaPagamento());
-            pw.println("-----");
-        } catch (Exception e) {
-            System.out.println("Erro ao salvar comanda: " + e.getMessage());
-        }
-    }
-
-    private static void salvarResumoCaixa(CaixaController caixa, String caminho) {
-        try (PrintWriter pw = new PrintWriter(new FileWriter(caminho, false))) {
-            double total = caixa.fecharCaixa();
-            pw.println("TOTAL_DO_DIA;" + total);
-            int dinheiro = 0, debito = 0, credito = 0, pix = 0;
-            for (var c : caixa.getComandas()) {
-                switch (c.getFormaPagamento()) {
-                    case "Dinheiro" -> dinheiro++;
-                    case "Débito" -> debito++;
-                    case "Crédito" -> credito++;
-                    case "Pix" -> pix++;
-                }
-            }
-            pw.println("Dinheiro_count;" + dinheiro);
-            pw.println("Debito_count;" + debito);
-            pw.println("Credito_count;" + credito);
-            pw.println("Pix_count;" + pix);
-        } catch (Exception e) {
-            System.out.println("Erro ao salvar resumo do caixa: " + e.getMessage());
         }
     }
 }

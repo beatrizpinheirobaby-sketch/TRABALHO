@@ -12,7 +12,7 @@ public class ComandaModel {
 
     public ComandaModel(ClienteModel cliente) {
         this.cliente = cliente;
-        this.itens = new ArrayList<>();
+        this.itens = new ArrayList<ProdutoModel>();
         this.total = 0.0;
         this.formaPagamento = "Pendente";
     }

@@ -1,25 +1,27 @@
 package Model;
 
 public class ClienteModel extends PessoaModel {
-    private float telefone;
+
+    private String telefone;
 
     public ClienteModel() {}
-    public ClienteModel(String nome, String cpf, float telefone) {
-        super(nome, cpf);
-        this.telefone = telefone;
+
+    public ClienteModel(String nome, String cpf, String telefone) {
+        super(nome.trim(), cpf.trim());
+        this.telefone = telefone.trim();
     }
 
-    public float getTelefone() {
+    public String getTelefone() {
         return telefone;
     }
 
-    public void setTelefone (float telefone) {
-        this.telefone = telefone;
+    public void setTelefone(String telefone) {
+        this.telefone = telefone.trim();
     }
 
     @Override
     public void exibirDados() {
         super.exibirDados();
-        System.out.println("Telefone " + telefone);
+        System.out.println("Telefone: " + telefone);
     }
 }

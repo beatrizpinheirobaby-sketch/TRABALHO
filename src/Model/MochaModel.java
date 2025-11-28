@@ -1,11 +1,11 @@
 package Model;
 
-public class Mocha extends ProdutoModel{
-    public Mocha() {
+public class MochaModel extends ProdutoModel{
+    public MochaModel() {
         super("Mocha", 15.5, "Cafe com leite vaporizado e chocolate");
     }
 
-    public Mocha(String nome, double preco, String descricao) {
+    public MochaModel(String nome, double preco, String descricao) {
         super(nome, preco, descricao);
     }
     @Override
